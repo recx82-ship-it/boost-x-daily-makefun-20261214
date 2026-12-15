@@ -20,15 +20,19 @@ if (!Array.isArray(parsed.posts) || parsed.posts.length === 0 || parsed.posts.le
   throw new Error("POSTS.json must hold between 1 and 4 post URLs");
 }
 const seen = new Set<string>();
+const statusIds = new Set<string>();
 for (const url of parsed.posts) {
-  if (typeof url !== "string" || !/^https:\/\/x\.com\/rexibeh8\/status\/\d+$/.test(url)) {
+  const match = typeof url === "string" ? url.match(/^https:\/\/x\.com\/rexibeh8\/status\/(\d+)$/) : null;
+  if (!match) {
     throw new Error(`unexpected post URL: ${url}`);
   }
-  if (seen.has(url)) {
+  if (seen.has(url) || statusIds.has(match[1])) {
     throw new Error(`duplicate post URL: ${url}`);
   }
   seen.add(url);
+  statusIds.add(match[1]);
 }
+console.log(`boost-x: handing in ${seen.size} quote-post(s) for scoring`);
 
 mkdirSync(outputDir, { recursive: true });
 const destination = join(outputDir, "POSTS.json");
